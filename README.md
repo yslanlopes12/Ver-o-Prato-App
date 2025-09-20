@@ -4,6 +4,11 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
 
 ## Get started
 
+1. clonar repositório
+   ```bash
+   git clone https://github.com/yslanlopes12/Ver-o-Prato-App.git
+   ```
+
 1. Install dependencies
 
    ```bash
@@ -30,7 +35,7 @@ You can start developing by editing the files inside the **app** directory. This
 When you're ready, run:
 
 ```bash
-npm run reset-project
+não use isso
 ```
 
 This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
