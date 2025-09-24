@@ -1,20 +1,40 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import React from "react";
-import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
-import { dishes } from "../../../data/dishes"; // seu “banco” local
+import React, { useEffect, useState } from "react";
+import { ActivityIndicator, Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { api } from "../../../services/api"; // seu arquivo com api.getDishById
+import { Dish } from "../../../types";
+
 
 export default function DishDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
+  
+  const [dish, setDish] = useState<Dish | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // Busca o prato pelo id recebido na rota
-  const dish = dishes.find((d) => d.id === id);
+  useEffect(() => {
+    if (!id) return;
 
-  if (!dish) {
+    api.getDishById(id)
+      .then((data) => setDish(data))
+      .catch((err) => setError("Erro ao carregar prato"))
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  if (loading) {
     return (
       <View className="flex-1 items-center justify-center bg-white">
-        <Text>Prato não encontrado</Text>
+        <ActivityIndicator size="large" color="#000" />
+      </View>
+    );
+  }
+
+  if (error || !dish) {
+    return (
+      <View className="flex-1 items-center justify-center bg-white">
+        <Text>{error || "Prato não encontrado"}</Text>
       </View>
     );
   }
