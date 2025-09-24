@@ -10,7 +10,7 @@ export default function HomeScreen() {
 
   const handlePressDish = (dish: Dish) => {
     // Navega para a rota dinâmica e passa o id como parâmetro
-    router.push(`../src/screens/Dish/${dish.id}`);
+    router.push(`./(screens)/dish/${dish.id}`);
   };
 
   return (

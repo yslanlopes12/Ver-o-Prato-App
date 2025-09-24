@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React from "react";
 import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
-import { dishes } from "../../data/dishes"; // seu “banco” local
+import { dishes } from "../../../data/dishes"; // seu “banco” local
 
 export default function DishDetailScreen() {
   const router = useRouter();
@@ -23,7 +23,7 @@ export default function DishDetailScreen() {
     <View className="flex-1 bg-white">
       <TouchableOpacity
         className="absolute top-12 left-4 z-10 bg-black/30 w-10 h-10 rounded-full items-center justify-center"
-        onPress={() => router.back()}
+        onPress={() => router.replace('/')}
       >
         <Ionicons name="arrow-back" size={24} color="white" />
       </TouchableOpacity>
