@@ -1,7 +1,6 @@
-import { Stack } from 'expo-router';
-import { View } from 'react-native';
-import '../styles/global.css';
-
+import { Stack } from "expo-router";
+import { View } from "react-native";
+import "../styles/global.css";
 
 export default function RootLayout() {
   return (
@@ -9,11 +8,9 @@ export default function RootLayout() {
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: '#F2F2F2' }
+          contentStyle: { backgroundColor: "#F2F2F2" },
         }}
-      >
-        <Stack.Screen name="index" />
-      </Stack>
+      />
     </View>
   );
 }
