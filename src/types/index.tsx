@@ -1,12 +1,30 @@
 export interface Dish {
-  id: string; // UUID string
+  id: number;
   nome: string;
-  //origem: string;
-  //ingredientes: string;
-  receita: string;
-  //valor_cultural: string;
-  //info_nutricional: string;
+  origem: string;
+  ingredientes: string;
+  receita_url: string;
+  valor_cultural: string;
+  info_nutricional: string;
   imagem_url: string;
-  //criado_em: string;
- rating: number; // Avaliação de 1 a 5
+  descricao: string;
 }
+// types.ts
+
+// Tipo para as predições retornadas pela sua API
+export type Prediction = {
+  tag: string;
+  probability_percent: number;
+};
+
+// Parâmetros que a tela de resultado espera receber
+export type ResultScreenParams = {
+  photoUri: string;
+  predictions: string; // Enviamos como string JSON
+};
+
+export type FavoritoOut = {
+  id: string;
+  usuario_id: string;
+  prato_id: string;
+};
