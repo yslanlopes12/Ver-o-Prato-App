@@ -1,80 +1,40 @@
-// app/(tabs)/index.tsx
-
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from "expo-router";
-import React, { useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, Text, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import DishCard from "../components/DishCard";
-import Head from "../components/header";
-import { api } from "../services/api";
-import { Dish } from "../types";
+import { useRouter } from 'expo-router';
+import React from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuth } from './screens/contexts/AuthContext';
 
-export default function HomeScreen() {
+export default function WelcomeScreen() {
   const router = useRouter();
-  const [dishes, setDishes] = useState<Dish[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const fetchDishes = async () => {
-      try {
-        const data = await api.getAllDishes();
-        setDishes(data);
-      } catch (err) {
-        setError("Não foi possível carregar o cardápio.");
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchDishes();
-  }, []);
-
-  const handlePressDish = (dish: Dish) => {
-    router.push(`/dish/${dish.id}`);
-  };
-
-  if (isLoading) {
-    return (
-      <View className="flex-1 items-center justify-center bg-gray-100">
-        <ActivityIndicator size="large" color="#4F46E5" />
-      </View>
-    );
-  }
-
-  if (error) {
-    return (
-      <View className="flex-1 items-center justify-center bg-gray-100 p-4">
-        <Text className="text-red-500 text-center">{error}</Text>
-      </View>
-    );
-  }
+  const { enterAsGuest } = useAuth();
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-100">
-      {/* A View externa é necessária para posicionar o botão sobre a lista */}
-      <View className="flex-1">
-        <FlatList
-          data={dishes}
-          keyExtractor={(item) => item.id.toString()}
-          renderItem={({ item }) => (
-            <DishCard
-              dish={item}
-              onPress={() => handlePressDish(item)}
-            />
-          )}
-          ListHeaderComponent={<Head />}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 100 }}
-        />
+    <SafeAreaView className="flex-1 bg-white">
+      {/* Parte Superior (Vinho) */}
+      <View className="flex-1 bg-[#6A0000] items-center justify-center">
+        <View className="w-28 h-28 bg-white rounded-full items-center justify-center mb-4 border-4 border-white/50">
+          <Ionicons name="restaurant-outline" size={60} color="#6A0000" />
+        </View>
+        <Text className="text-white text-5xl font-bold" style={{ fontFamily: 'sans-serif-condensed' }}>Ver-o-prato</Text>
+      </View>
 
-        {/* --- BOTÃO FLUTUANTE PARA ACESSAR A CÂMERA --- */}
+      {/* Parte Inferior (Branca) */}
+      <View style={{ flex: 0.8 }} className="bg-white items-center justify-center p-8">
         <TouchableOpacity
-          onPress={() => router.push(`/(screens)/cameraScreen/CameraScreen`)} // Navega para a tela da câmera
-          className="absolute bottom-6 right-6 bg-blue-600 w-16 h-16 rounded-full justify-center items-center shadow-lg"
-          activeOpacity={0.8}
-        >
-          <Ionicons name="camera" size={32} color="white" />
+          onPress={() => router.push('./register')}
+          className="bg-[#6A0000] w-full py-4 rounded-xl items-center mb-5 shadow-md">
+          <Text className="text-white text-lg font-semibold">Criar Conta</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => router.push('./login')}
+          className="bg-[#6A0000] w-full py-4 rounded-xl items-center mb-5 shadow-md">
+          <Text className="text-white text-lg font-semibold">Já tenho Conta</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={enterAsGuest}
+          className="bg-gray-200 w-full py-4 rounded-xl items-center shadow-sm">
+          <Text className="text-gray-700 text-lg font-semibold">Convidado</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>
