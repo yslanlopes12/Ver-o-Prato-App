@@ -40,7 +40,7 @@ export default function HomeScreen() {
         <ActivityIndicator size="large" color="#4F46E5" />
       </View>
     );
-  }
+  } 
 
   if (error) {
     return (
