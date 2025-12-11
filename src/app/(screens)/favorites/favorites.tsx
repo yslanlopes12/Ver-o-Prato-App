@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import DishCard from '../../../components/DishCard';
 import { api } from '../../../services/api'; // Assumindo que sua api tem getDishById
 import { Dish } from '../../../types';
-import { useFavorites } from '../contexts/FavoritesContext';
+import { useFavorites } from '../../../contexts/FavoritesContext';
 
 export default function FavoritesScreen() {
   const router = useRouter();

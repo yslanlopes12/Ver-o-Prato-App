@@ -1,37 +1,53 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Image, Linking, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { useLanguage } from "../../../contexts/LanguageContext";
 import { api } from "../../../services/api";
 import { Dish } from "../../../types";
 
 export default function DishDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { lang } = useLanguage();
   const [dish, setDish] = useState<Dish | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const strings = useMemo(
+    () => ({
+      origin: lang === "en" ? "Origin" : "Origem",
+      description: lang === "en" ? "Description" : "Descrição",
+      ingredients: lang === "en" ? "Main Ingredients" : "Ingredientes Principais",
+      recipeBtn: lang === "en" ? "View Full Recipe" : "Ver Receita Completa",
+      back: lang === "en" ? "Back" : "Voltar",
+      notFound: lang === "en" ? "Dish not found" : "Prato não encontrado",
+      idMissing: lang === "en" ? "Dish ID not provided." : "ID do prato não fornecido.",
+      loadError: lang === "en" ? "Could not load dish details." : "Não foi possível carregar os detalhes do prato.",
+    }),
+    [lang]
+  );
+
   useEffect(() => {
     if (!id) {
-        setError("ID do prato não fornecido.");
-        setIsLoading(false);
-        return;
+      setError(strings.idMissing);
+      setIsLoading(false);
+      return;
     }
-    
+
     const fetchDish = async () => {
       try {
         const data = await api.getDishById(id);
         setDish(data);
       } catch (err) {
-        setError("Não foi possível carregar os detalhes do prato.");
+        setError(strings.loadError);
       } finally {
         setIsLoading(false);
       }
     };
 
     fetchDish();
-  }, [id]);
+  }, [id, strings.idMissing, strings.loadError]);
 
   if (isLoading) {
     return (
@@ -44,14 +60,19 @@ export default function DishDetailScreen() {
   if (error || !dish) {
     return (
       <View className="flex-1 items-center justify-center bg-white p-4">
-        <Text className="text-red-500 text-lg text-center">{error || "Prato não encontrado"}</Text>
+        <Text className="text-red-500 text-lg text-center">{error || (lang === "en" ? "Dish not found" : "Prato não encontrado")}</Text>
         <TouchableOpacity onPress={() => router.back()} className="mt-4 p-2 bg-gray-200 rounded-lg">
-          <Text>Voltar</Text>
+          <Text>{strings.back}</Text>
         </TouchableOpacity>
       </View>
     );
   }
-  
+
+  const nome = lang === "en" ? dish.nome_en || dish.nome : dish.nome;
+  const origem = lang === "en" ? dish.origem_en || dish.origem : dish.origem;
+  const descricao = lang === "en" ? dish.descricao_en || dish.descricao : dish.descricao;
+  const ingredientes = lang === "en" ? dish.ingredientes_en || dish.ingredientes : dish.ingredientes;
+
   return (
     <View className="flex-1 bg-white">
       <TouchableOpacity
@@ -70,28 +91,28 @@ export default function DishDetailScreen() {
 
         <View className="p-6">
           <Text className="text-4xl pb-4 font-bold text-gray-900 mb-2">
-            {dish.nome}
+            {nome}
           </Text>
-           <Text className="text-xl font-bold text-gray-800 mb-2">Origem</Text>
+           <Text className="text-xl font-bold text-gray-800 mb-2">{strings.origin}</Text>
           <Text className="text-gray-600 text-lg mb-4">
-            {dish.origem}
+            {origem}
           </Text>
 
-          <Text className="text-xl font-bold text-gray-800 mb-2">Descrição</Text>
+          <Text className="text-xl font-bold text-gray-800 mb-2">{strings.description}</Text>
           <Text className="text-gray-700 text-base mb-6">
-            {dish.descricao}
+            {descricao}
           </Text>
 
-          <Text className="text-xl font-bold text-gray-800 mb-2">Ingredientes Principais</Text>
+          <Text className="text-xl font-bold text-gray-800 mb-2">{strings.ingredients}</Text>
           <Text className="text-gray-700 text-base mb-6">
-            {dish.ingredientes}
+            {ingredientes}
           </Text>
 
           <TouchableOpacity 
             className="bg-green-600 p-4 rounded-lg items-center justify-center mb-16"
             onPress={() => Linking.openURL(dish.receita_url)}
           >
-            <Text className="text-white font-bold text-lg">Ver Receita Completa</Text>
+            <Text className="text-white font-bold text-lg">{strings.recipeBtn}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
