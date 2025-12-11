@@ -28,3 +28,8 @@ export type FavoritoOut = {
   usuario_id: string;
   prato_id: string;
 };
+
+export type User = {
+  email: string;
+  password: string;
+};

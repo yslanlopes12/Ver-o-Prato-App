@@ -9,7 +9,7 @@ import { ActivityIndicator, Alert, StyleSheet, Text, TouchableOpacity, View } fr
 import { Prediction } from '../../../types';
 
 // IP da  máquina!
-const API_URL = 'http://10.174.217.211:8000/vision/predict';
+const API_URL = 'http://192.168.0.116:8000/vision/predict';
 
 export default function CameraScreen() {
   const router = useRouter();
