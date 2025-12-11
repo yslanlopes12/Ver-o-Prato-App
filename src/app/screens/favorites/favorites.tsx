@@ -1,56 +1,80 @@
 // app/(tabs)/favorites.tsx
-
-import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect, useRouter } from 'expo-router';
+import React, { useCallback, useState } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  RefreshControl,
+  Text,
+  View
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import DishCard from '../../../components/DishCard';
-import { api } from '../../../services/api'; // Assumindo que sua api tem getDishById
+import { useFavorites } from '../../../contexts/FavoritesContext';
+import { dishesApi } from '../../../services/api';
 import { Dish } from '../../../types';
-import { useFavorites } from '../contexts/FavoritesContext';
 
 export default function FavoritesScreen() {
   const router = useRouter();
-  const { favoriteDishIds, isLoading: favoritesLoading } = useFavorites(); // Pega os IDs e o status de loading do contexto
-  
+  const {
+    favoriteDishIds,
+    isLoading: favoritesLoading,
+    refreshFavorites
+  } = useFavorites();
+
   const [favoriteDishes, setFavoriteDishes] = useState<Dish[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true); // Loading local para a busca dos detalhes
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [refreshing, setRefreshing] = useState<boolean>(false);
 
-  useEffect(() => {
-    const fetchFavoriteDishes = async () => {
-      // Se não há IDs de favoritos, a lista está vazia.
-      if (favoriteDishIds.length === 0) {
-        setFavoriteDishes([]);
-        setIsLoading(false);
-        return;
-      }
+  // Função para buscar os pratos favoritos
+  const fetchFavoriteDishes = useCallback(async () => {
+    if (favoriteDishIds.length === 0) {
+      setFavoriteDishes([]);
+      setIsLoading(false);
+      return;
+    }
 
-      try {
-        // Cria uma lista de "promessas" para buscar cada prato favorito na API
-        const promises = favoriteDishIds.map(id => api.getDishById(id));
-        // Espera todas as buscas terminarem
-        const dishes = await Promise.all(promises);
-        // Filtra qualquer resultado que possa ter vindo nulo ou com erro
-        setFavoriteDishes(dishes.filter(dish => dish != null) as Dish[]);
-      } catch (error) {
-        console.error("Falha ao carregar os detalhes dos pratos favoritos", error);
-        // Opcional: Adicionar um estado de erro para a UI
-      } finally {
-        setIsLoading(false);
-      }
-    };
+    try {
+      setIsLoading(true);
+      // Busca todos os pratos de uma vez
+      const dishes = await dishesApi.getDishesByIds(favoriteDishIds);
+      setFavoriteDishes(dishes);
+    } catch (error) {
+      console.error("Falha ao carregar os detalhes dos pratos favoritos", error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [favoriteDishIds]);
 
-    // Só executa a busca APÓS o contexto ter terminado de carregar os IDs
+  // Busca os pratos quando a lista de IDs muda
+  React.useEffect(() => {
     if (!favoritesLoading) {
       fetchFavoriteDishes();
     }
-  }, [favoriteDishIds, favoritesLoading]); // Roda sempre que a lista de IDs ou o loading do contexto mudar
+  }, [favoriteDishIds, favoritesLoading, fetchFavoriteDishes]);
 
-  // Mostra o indicador de loading se o contexto estiver carregando os IDs OU se a tela estiver buscando os detalhes
+  // Atualiza quando a tela recebe foco
+  useFocusEffect(
+    useCallback(() => {
+      fetchFavoriteDishes();
+    }, [fetchFavoriteDishes])
+  );
+
+  // Função de pull-to-refresh
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await refreshFavorites();
+    await fetchFavoriteDishes();
+    setRefreshing(false);
+  }, [refreshFavorites, fetchFavoriteDishes]);
+
+  // Loading combinado
   if (isLoading || favoritesLoading) {
     return (
       <SafeAreaView className="flex-1 items-center justify-center bg-gray-100">
         <ActivityIndicator size="large" color="#4F46E5" />
+        <Text className="text-gray-600 mt-4">Carregando favoritos...</Text>
       </SafeAreaView>
     );
   }
@@ -63,22 +87,47 @@ export default function FavoritesScreen() {
         renderItem={({ item }) => (
           <DishCard
             dish={item}
-            onPress={() => router.push(`/dish/${item.id}`)}
+            onPress={() =>
+              router.push({
+                pathname: '/screens/dish/[id]',
+                params: { id: item.id.toString() },
+              })
+            }
           />
         )}
         ListHeaderComponent={
-          <Text className="text-3xl font-bold text-gray-800 p-4 pt-8">
-            Meus Favoritos
-          </Text>
-        }
-        // Componente para mostrar quando a lista de favoritos está vazia
-        ListEmptyComponent={
-          <View className="flex-1 items-center justify-center mt-20 p-4">
-            <Text className="text-lg text-gray-600">Sua lista está vazia.</Text>
-            <Text className="text-center text-gray-500 mt-2">Toque no ícone de estrela ★ em um prato para adicioná-lo aqui.</Text>
+          <View className="px-4 pt-8 pb-4">
+            <Text className="text-3xl font-bold text-gray-800">
+              Meus Favoritos
+            </Text>
+            <Text className="text-gray-500 mt-2">
+              {favoriteDishes.length} prato{favoriteDishes.length !== 1 ? 's' : ''} favoritado{favoriteDishes.length !== 1 ? 's' : ''}
+            </Text>
           </View>
         }
-        contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 16, paddingBottom: 16 }}
+        ListEmptyComponent={
+          <View className="flex-1 items-center justify-center mt-20 p-4">
+            <Ionicons name="heart-outline" size={64} color="#9CA3AF" />
+            <Text className="text-xl text-gray-600 mt-4">Nenhum favorito ainda</Text>
+            <Text className="text-center text-gray-500 mt-2 px-8">
+              Toque no ícone de coração ❤️ em um prato para adicioná-lo aqui.
+            </Text>
+          </View>
+        }
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={['#4F46E5']}
+            tintColor="#4F46E5"
+          />
+        }
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingHorizontal: 16,
+          paddingBottom: 16
+        }}
+        showsVerticalScrollIndicator={false}
       />
     </SafeAreaView>
   );

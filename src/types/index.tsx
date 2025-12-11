@@ -1,5 +1,6 @@
-export interface Dish {
-  id: number;
+// types.ts
+export type Dish = {
+  id: number;  // Mantenha como number para consistência
   nome: string;
   origem: string;
   ingredientes: string;
@@ -8,28 +9,34 @@ export interface Dish {
   info_nutricional: string;
   imagem_url: string;
   descricao: string;
-}
-// types.ts
+};
 
-// Tipo para as predições retornadas pela sua API
+// Para favoritos - ajuste o tipo do prato_id para number
+export type FavoritoOut = {
+  id: string;
+  usuario_id: string;
+  prato_id: number; // Alterado para number para compatibilidade
+};
+
+export type User = {
+  id: string;
+  nome: string;
+  email: string;
+};
+
+export type RegisterData = {
+  nome: string;
+  email: string;
+  senha: string;
+};
+
+// Para a tela de câmera/resultados
 export type Prediction = {
   tag: string;
   probability_percent: number;
 };
 
-// Parâmetros que a tela de resultado espera receber
 export type ResultScreenParams = {
   photoUri: string;
-  predictions: string; // Enviamos como string JSON
-};
-
-export type FavoritoOut = {
-  id: string;
-  usuario_id: string;
-  prato_id: string;
-};
-
-export type User = {
-  email: string;
-  password: string;
+  predictions: string; // JSON string
 };

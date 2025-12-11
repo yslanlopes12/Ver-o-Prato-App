@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Image, Linking, ScrollView, Text, TouchableOpacity, View } from "react-native";
-import { api } from "../../../services/api";
+import { dishesApi } from "../../../services/api";
 import { Dish } from "../../../types";
 
 export default function DishDetailScreen() {
@@ -14,14 +14,14 @@ export default function DishDetailScreen() {
 
   useEffect(() => {
     if (!id) {
-        setError("ID do prato não fornecido.");
-        setIsLoading(false);
-        return;
+      setError("ID do prato não fornecido.");
+      setIsLoading(false);
+      return;
     }
-    
+
     const fetchDish = async () => {
       try {
-        const data = await api.getDishById(id);
+        const data = await dishesApi.getDishById(id);
         setDish(data);
       } catch (err) {
         setError("Não foi possível carregar os detalhes do prato.");
@@ -51,9 +51,10 @@ export default function DishDetailScreen() {
       </View>
     );
   }
-  
+
   return (
     <View className="flex-1 bg-white">
+      {/* Botão de Voltar */}
       <TouchableOpacity
         className="absolute top-12 left-4 z-10 bg-black/30 w-10 h-10 rounded-full items-center justify-center"
         onPress={() => router.replace('/')}
@@ -62,17 +63,17 @@ export default function DishDetailScreen() {
       </TouchableOpacity>
 
       <ScrollView>
-        <Image 
+        <Image
           source={{ uri: dish.imagem_url }}
-          className="w-full h-80" 
+          className="w-full h-80"
           resizeMode="cover"
-        />  
+        />
 
         <View className="p-6">
           <Text className="text-4xl pb-4 font-bold text-gray-900 mb-2">
             {dish.nome}
           </Text>
-           <Text className="text-xl font-bold text-gray-800 mb-2">Origem</Text>
+          <Text className="text-xl font-bold text-gray-800 mb-2">Origem</Text>
           <Text className="text-gray-600 text-lg mb-4">
             {dish.origem}
           </Text>
@@ -87,7 +88,7 @@ export default function DishDetailScreen() {
             {dish.ingredientes}
           </Text>
 
-          <TouchableOpacity 
+          <TouchableOpacity
             className="bg-green-600 p-4 rounded-lg items-center justify-center mb-16"
             onPress={() => Linking.openURL(dish.receita_url)}
           >
